@@ -17,7 +17,7 @@ device.name6=crownqlte
 device.name7=G9600
 device.name8=G9650
 device.name9=N9600
-supported.versions=11 - 16
+supported.versions=11 - 17
 supported.patchlevels=
 '; }
 

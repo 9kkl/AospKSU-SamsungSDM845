@@ -3,7 +3,7 @@ set -euo pipefail
 
 TARGET="${1:-all}"
 KERNEL_REPO="https://gitlab.com/vanadium-oss/sdm845/samsung/galaxysdm845/Trees/android_kernel_samsung_sdm845.git"
-KERNEL_BRANCH="4.9.337/ebpf/5.15/onclite/WIP"
+KERNEL_BRANCH="seventeen"
 CLANG_DIR="$HOME/toolchains/clang-r487747c"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -27,6 +27,9 @@ fi
 cd kernel
 
 # Setup KernelSU (sKernelSU)
+if [ ! -d "KernelSU" ]; then
+    git clone --depth=1 https://github.com/doubledashdot/sKernelSU KernelSU
+fi
 curl -LSs "https://raw.githubusercontent.com/doubledashdot/sKernelSU/master/kernel/setup.sh" | bash -s master
 sed -i "s/\\bstrlcpy\\b/strscpy/g" drivers/kernelsu/supercall/dispatch.c 2>/dev/null || true
 
@@ -35,7 +38,7 @@ if [ -d "$SCRIPT_DIR/patches" ]; then
     for p in "$SCRIPT_DIR"/patches/*.patch; do
         if [ -f "$p" ]; then
             echo "Applying patch: $(basename "$p")"
-            patch -p1 -N --silent < "$p" || patch -p2 -N --silent kernel/cgroup/cgroup.c < "$p" || true
+            patch -p1 -N -f --silent < "$p" || patch -p2 -N -f --silent kernel/cgroup/cgroup.c < "$p" || true
         fi
     done
 fi
